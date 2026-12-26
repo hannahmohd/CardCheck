@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'">
+<title>CardCheck • Campus ID review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:#172937;font:15px/1.5 "Segoe UI",sans-serif}header{background:white;border-bottom:1px solid #dce3e7}nav,main{width:min(1150px,93%);margin:auto}nav,.row,.head,.controls,button,.example,.check{display:flex;align-items:center;gap:10px}nav,.head,.controls{justify-content:space-between}nav{height:72px}.brand{font-size:22px;font-weight:720;letter-spacing:-1px}.logo{background:#007967;color:white;padding:8px;border-radius:11px}svg{display:block;flex:none}small,.sub,footer{color:#586c79;font-size:14px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,38px);letter-spacing:-1.3px;font-weight:660}h2{font-size:17px;letter-spacing:-.3px}.head{margin:34px 0 25px;flex-wrap:wrap;gap:16px}.head p{color:#556978;font-size:16px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}.panel{background:white;border:1px solid #dbe3e7;border-radius:17px;box-shadow:0 3px 5px #15384005;padding:22px;min-width:0}button{cursor:pointer;background:white;font:600 14px "Segoe UI",sans-serif;color:#253c49;border:1px solid #ced9de;border-radius:9px;padding:10px 14px;justify-content:center}button:hover,.example.active{background:#edf9f6;color:#006b5e;border-color:#008674}button.primary{background:#007866;color:white;border-color:#007866}button.primary:hover{background:#005b50}.stage{position:relative;display:grid;place-items:center;margin:17px 0 12px;aspect-ratio:1.71;background:radial-gradient(#ffffff15 1px,transparent 1px) 0 0/15px 15px,#203441;border-radius:12px;overflow:hidden}.stage.over{outline:4px solid #02b597}canvas{display:block;max-width:100%;max-height:100%}#view{width:81%;border-radius:3.5% / 5.6%;box-shadow:0 11px 25px #04121a60}#edit{position:absolute;inset:0;touch-action:none;cursor:crosshair}button.link{padding:5px 0;color:#007364;border:none;background:none;font-size:13px}.controls{flex-wrap:wrap;gap:6px}#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%;font-size:13px;color:#536876}.examples{border-top:1px solid #e4eaed;margin-top:18px;padding-top:16px}.examples .row{margin-top:10px}.example{flex:1;padding:10px 6px;font-size:13px}.example canvas{width:42px;border-radius:3px}.label{font-size:11px;letter-spacing:1.45px;font-weight:700;color:#546b79;text-transform:uppercase}.verdict{padding:20px;border-radius:12px;margin:16px 0 23px;color:var(--ink);background:var(--bg)}.good{--ink:#006752;--bg:#e4f7ef}.warn{--ink:#86500a;--bg:#fff3d8}.bad{--ink:#aa303d;--bg:#ffecee}.verdict h3{font-size:28px;letter-spacing:-.7px}.verdict p{margin-top:6px;font-size:14px}.check{align-items:flex-start;border-bottom:1px solid #e9edf0;padding:14px 0;gap:12px}.check svg{margin-top:2px;color:var(--ink)}.check b{font-size:14px}.check p{font-size:13.5px;color:#576b78;margin-top:2px}.reference{display:flex;align-items:center;gap:12px;margin:19px 0 0}.reference canvas{width:61px;border-radius:5px;border:1px solid #d2dfe1}.reference div{min-width:0;flex:1}.reference b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reference button{font-size:13px;padding:8px 11px}footer{font-size:13px;margin:20px auto 32px;max-width:950px;text-align:center}dialog{border:0;border-radius:16px;max-width:min(435px,92%);padding:25px;color:inherit}dialog::backdrop{background:#122a3a77}dialog p{margin:14px 0}dialog button{width:100%;margin-top:10px}#msg{color:#963238;margin-bottom:10px}[hidden]{display:none!important}
+@media(max-width:870px){.grid{grid-template-columns:1fr}main{max-width:670px}.head{margin:22px 0}.panel{padding:16px}}@media(max-width:520px){.example{flex-direction:column}.example canvas{width:50px}nav small{font-size:12px}.brand{font-size:19px}.head button{width:100%}.panel{padding:13px}.controls{gap:4px}.stage{aspect-ratio:1.5}#view{width:90%}.reference{gap:8px}#fileName{max-width:45%}}
+.clear{--ink:#155978;--bg:#e5f3fa}#view.vertical{width:32%;aspect-ratio:504/800;height:auto}#compareCode{padding:12px 0}#printed{padding:10px;border:1px solid #b8cdd5;border-radius:8px;min-width:0;width:100%}#compareCode small{display:block;margin-bottom:8px}
+</style>
+<header><nav><div class="brand row"><span class="logo" data-icon="id"></span>CardCheck</div><small class="row"><span data-icon="lock"></span>Processed on this device</small></nav></header>
+<main>
+<div class="head"><div><h1>Check a campus ID</h1><p>Screen college and university cards for visible signs of editing.</p></div><button class="primary" id="upload"><span data-icon="upload"></span>Upload photo or scan</button></div>
+<input type="file" accept="image/png,image/jpeg,image/webp" id="picker" hidden>
+<div id="msg" role="alert"></div>
+<div class="grid">
+<section class="panel">
+<div class="controls"><h2>Card preview</h2><button class="link" id="save"><span data-icon="download"></span>Save sample</button></div>
+<div class="stage" id="stage"><canvas id="view" aria-label="Card under review"></canvas><canvas id="edit" hidden></canvas></div>
+<div class="controls"><span id="fileName"></span><div class="row"><button class="link" id="rotate">Rotate</button><button class="link" id="crop">Adjust corners</button></div></div>
+<small id="hint">Drop a JPG, PNG or WebP here, or paste an image.</small>
+<div class="examples"><div class="label">Try a sample</div><div class="row" id="samples"></div></div>
+</section>
+<section class="panel">
+<div class="controls"><h2>Screening result</h2><button class="link" id="report"><span data-icon="download"></span>Report</button></div>
+<div aria-live="polite" id="result"></div>
+<form id="compareCode" hidden><small>Only compare if this campus encodes the printed ID in its barcode.</small><div class="row"><input id="printed" autocomplete="off" maxlength="50" placeholder="Printed student ID" aria-label="Printed student ID"><button>Compare</button></div></form>
+<div class="reference"><canvas id="thumb" hidden></canvas><div><span class="label" id="modeLabel">Screening mode</span><b id="refName"></b></div><button id="change">Change</button></div>
+</section></div>
+<footer>Visual screening cannot confirm identity or issuance. Copies and consistent forgeries can pass. Verify with the institution before making access decisions. Images stay in this browser.</footer>
+</main>
+<dialog id="settings"><h2>Screening mode</h2><p>Single-card screening checks image quality and editing clues on any image. It also compares the printed number with the encoded number on Northlake sample cards.</p><button class="primary" id="single">Use single-card screening</button><p>For a visual comparison, choose a clear, cropped landscape scan of the exact card you expect.</p><button id="custom">Choose reference image</button><button id="reset">Compare with Northlake original</button><button class="link" id="close">Cancel</button></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),W=800,H=504,N=W*H;
+function canvas(w=W,h=H){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function draw(c,src){c.width=W;c.height=H;c.getContext('2d').drawImage(src,0,0,W,H);return c}
+const paths={id:'M2 4h20v16H2z M14 9h5m-5 5h4M5 16q3-6 6 0 M8 8a2 2 0 1 0 .01 0',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',download:'M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4',good:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3 3 7-7',warn:'M12 2 1 21h22zM12 9v5m0 3v.2',bad:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 8l8 8m0-8-8 8'};
+function icon(k,s=18){return '<svg aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon,e.className==='logo'?24:17));
+function strip(number){
+let digits=Array.from(number,Number);
+digits.push(digits.reduce((s,d,i)=>s+d*(i%2?3:1),0)%10);
+return '1011001'+digits.map(d=>d.toString(2).padStart(4,'0')).join('')+'101011';
+}
+function sample(type,issued='204816',printed=type===2?'804521':issued){
+let c=canvas(),g=c.getContext('2d'),ink='#10334c',teal='#006a65',white='#fff',skin='#ca835f',hair='#302737';
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function oval(x,y,a,b,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
+function poly(color,...p){g.fillStyle=color;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()}
+function label(t,x,y,size,color=ink,weight=600){g.fillStyle=color;g.font=weight+' '+size+'px Segoe UI, sans-serif';g.fillText(t,x,y)}
+rect(0,0,W,H,'#ecf6f3');rect(0,0,W,101,ink);
+for(let i=0;i<45;i++){g.strokeStyle='#12948228';g.beginPath();g.ellipse(815,368,115+i*5,60+i*4,-.72,0,7);g.stroke()}
+poly('#62dcc2',32,72,32,29,49,29,71,53,71,29,87,29,87,72,71,72,48,48,48,72);
+label('Northlake University',108,65,37,white,650);label('STUDENT ID',587,60,24,'#9ce4da',700);
+g.save();g.beginPath();g.roundRect(34,132,218,262,10);g.clip();rect(34,132,218,262,'#afd2db');
+oval(143,268,82,116,hair);oval(143,398,114,83,teal);rect(120,267,46,76,skin);oval(143,335,24,17,skin);oval(143,238,59,77,skin);
+oval(102,183,45,29,hair);poly(hair,173,171,204,180,210,239,183,212,165,185,110,216,77,224,93,173);
+for(let x of [120,166]){oval(x,236,5,6,hair);oval(x,222,11,2,hair)}
+poly('#aa5c44',143,240,136,259,147,259);oval(143,277,16,7,'#873f41');oval(143,273,18,5,skin);
+poly(white,91,327,143,369,111,382);poly(white,195,327,143,369,175,382);g.restore();
+label('STUDENT NAME',286,151,17,teal,700);label(type===2?'Jordan Blake':'Maya Bennett',284,202,43,ink,700);
+label('STUDENT NUMBER',286,248,17,teal,700);label('NU-',285,287,33);
+Array.from(printed).forEach((d,i)=>label(d,351+i*23,287,33));
+label('PROGRAM',286,344,17,teal,700);label('Computer Science',285,380,26);
+label('VALID UNTIL',596,344,17,teal,700);label('30 JUN 2028',594,380,25);
+rect(0,424,W,80,white);Array.from(strip(issued)).forEach((bit,i)=>rect(36+i*10+(bit==='1'?0:5),439,5,48,ink));
+label('SAMPLE  /  NO ACCESS',524,473,20,teal,700);
+if(type===1){let d=canvas(),z=d.getContext('2d');z.filter='blur(6px)';z.drawImage(c,-8,-5,816,514);return d}return c}
+const demo=[0,1,2].map(i=>sample(i));
+function full(c){return [[0,0],[c.width-1,0],[c.width-1,c.height-1],[0,c.height-1]]}
+function detect(c){
+let w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;
+let rgb=(x,y)=>d.slice(4*(y*w+x),4*(y*w+x)+3),bg=full(c).map(([x,y])=>rgb(x,y)),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+if(bg.some(b=>dist(b,bg[0])>52))return full(c);
+let pts=full(c),best=[-Infinity,-Infinity,-Infinity,-Infinity],step=Math.max(1,Math.floor(w/650));
+for(let y=1;y<h-1;y+=step)for(let x=1;x<w-1;x+=step){
+if(dist(rgb(x,y),bg[0])<54)continue;
+let scores=[-x-y,x-y,x+y,y-x];scores.forEach((s,i)=>{if(s>best[i]){best[i]=s;pts[i]=[x,y]}})}
+let a=area(pts)/(w*h);return a>.16&&a<.94?pts:full(c)}
+function area(p){return p.reduce((s,[x,y],i)=>{let [u,v]=p[(i+1)%4];return s+x*v-y*u},0)/2}
+function warp(c,p,w=W,h=H){
+let [[a,b],[e,f],[k,l],[m,n]]=p,dx=e-k,dy=f-l,ex=m-k,ey=n-l,s=a-e+k-m,t=b-f+l-n,det=dx*ey-ex*dy;
+let u=(s*ey-ex*t)/det,v=(dx*t-s*dy)/det;
+let src=c.getContext('2d').getImageData(0,0,c.width,c.height).data,out=canvas(w,h),g=out.getContext('2d'),im=g.createImageData(w,h);
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+let x=i/(w-1),y=j/(h-1),z=1+u*x+v*y,X=(a+(e-a+u*e)*x+(m-a+v*m)*y)/z,Y=(b+(f-b+u*f)*x+(n-b+v*n)*y)/z;
+let ix=Math.min(c.width-2,Math.max(0,Math.floor(X))),iy=Math.min(c.height-2,Math.max(0,Math.floor(Y))),r=X-ix,q=Y-iy,A=4*(ix+iy*c.width),B=A+c.width*4,o=4*(j*w+i);
+for(let ch=0;ch<3;ch++,A++,B++)im.data[o+ch]=(1-q)*((1-r)*src[A]+r*src[A+4])+q*((1-r)*src[B]+r*src[B+4]);im.data[o+3]=255}
+g.putImageData(im,0,0);return out}
+const zones=[['University header',8,6,784,90],['Portrait',34,132,218,262],['Student name',278,160,440,55],['Student number',278,256,290,45],['Program',278,351,285,44],['Expiry date',589,351,185,44],['Footer and barcode',10,431,780,66]];
+const tiles=Array.from({length:12},(_,i)=>[['Upper','Middle','Lower'][Math.floor(i/4)]+' '+['left','center-left','center-right','right'][i%4],6+i%4*197,6+Math.floor(i/4)*164,197,164]);
+function features(c){
+let d=c.getContext('2d').getImageData(0,0,W,H).data,Y=new Float32Array(N),edge=new Uint8Array(N),near=new Uint8Array(N),count=0,sharp=0;
+for(let i=0;i<N;i++)Y[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){
+let i=y*W+x,g=Math.hypot(Y[i-1]-Y[i+1],Y[i-W]-Y[i+W]);
+if(g<52)continue;
+count++;sharp+=Math.min(210,g);edge[i]=1;
+for(let j=i-2*W;j<=i+2*W;j+=W)near.fill(1,j-2,j+3)}
+return {Y,edge,near,count,sharp:sharp/(count||1)}}
+function compare(a,b,zone){
+let [name,x,y,w,h]=zone,total=0,miss=0,delta=0;
+for(let j=y;j<y+h;j++)for(let i=j*W+x;i<j*W+x+w;i++){
+total+=a.edge[i]+b.edge[i];miss+=a.edge[i]*(1-b.near[i])+b.edge[i]*(1-a.near[i]);delta+=a.Y[i]-b.Y[i]}
+let offset=Math.max(-45,Math.min(45,delta/(w*h))),best=Infinity;
+for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+let diff=0,k=dy*W+dx;
+for(let j=y;j<y+h;j+=2)for(let i=j*W+x;i<j*W+x+w;i+=2)if(Math.abs(a.Y[i]-b.Y[i+k]-offset)>79)diff++;
+best=Math.min(best,diff*4)}
+return {name,zone,total,miss,loss:miss/Math.max(200,total),change:best/(w*h),pixels:best}}
+function analyze(c,ref,custom,resolution){
+let a=features(ref),b=features(c),all=compare(a,b,['Card',6,6,788,492]),parts=(custom?tiles:zones).map(z=>compare(a,b,z));
+let changed=parts.filter(r=>r.change>.036||r.pixels>140&&r.change>.009&&r.miss>30||r.loss>.13&&r.miss>120||r.pixels>220&&r.change>.022&&r.loss>.045);
+let strong=changed.filter(r=>r.change>.13||r.change>.045&&r.miss>60||r.loss>.23&&r.miss>250||r.change>.04&&r.loss>.085);
+let quality=resolution>=420&&b.count>1500&&a.count>1500&&b.count>a.count*.50&&b.sharp>a.sharp*.63&&b.sharp>78;
+let aligned=quality&&all.loss<.23&&all.change<.15;
+let fake=aligned&&strong.length>0&&changed.length<=parts.length*.5&&all.loss<.15;
+let pass=aligned&&!changed.length&&all.loss<.064&&all.change<.033&&all.pixels<2400;
+let status=pass?'good':fake?'bad':'warn',title={good:'Genuine',bad:'Fake',warn:'Suspicious'}[status];
+let summary=pass?'The visible details match the trusted sample.':fake?'Likely alteration. Inspect the highlighted areas against the trusted copy.':!quality?'Image quality limits the check. Try a sharper, closer scan.':!aligned?'The card does not line up with the reference. Check the corners and card selection.':'Some details differ. Review the original card before making a decision.';
+let checks=[[quality?'good':'warn','Image quality',quality?'Enough sharp edges are visible for comparison.':resolution<420?'The card is too small in the image. Move closer.':'Too few clear edges. Check both images for blur or glare.'],[aligned?'good':'warn','Reference alignment',aligned?'The overall layout matches the reference.':quality?'Large differences across the card. Check orientation and framing.':'Alignment could not be confirmed.'],[pass?'good':status,'Visible details',!aligned?'A reliable field comparison needs a clear, aligned image.':changed.length?'Differences detected in '+changed.map(r=>r.name.toLowerCase()).join(', ')+'.':pass?(custom?'All 12 image regions match within tolerance.':'Portrait, name, number, program, expiry and printed design match.'):'Small differences are spread across the image. Check lighting and fine print.']];
+return {status,title,summary,checks,changed:aligned?changed:[],metrics:[all.loss,all.change,b.sharp]}}
+// The demo strip carries six digits, a check digit and framing marks.
+function readStrip(Y){
+ for(let dx of [0,-1,1,-2,2,-3,3,-4,4,-5,5]){
+  let bits='';
+  for(let i=0;i<41;i++){
+   let diff=0;
+   for(let y=447;y<481;y+=3)for(let x=1;x<=3;x++){
+    let p=y*W+36+i*10+dx+x;
+    diff+=Y[p+5]-Y[p];
+   }
+   if(Math.abs(diff)<36*60)break;
+   bits+=diff>0?'1':'0';
+  }
+  if(bits.length!==41)continue;
+  let digits='';
+  for(let j=7;j<31;j+=4)digits+=parseInt(bits.slice(j,j+4),2);
+  if(digits.length===6&&strip(digits)===bits)return digits;
+ }
+ return null;
+}
+// Only digit shapes are used here. No student record or image is supplied.
+const glyphs=Array.from('0123456789',d=>{
+ let g=canvas(23,32).getContext('2d');
+ g.font='600 33px Segoe UI, sans-serif';g.fillText(d,2,27);
+ let data=g.getImageData(0,0,23,32).data;
+ return Uint8Array.from({length:736},(_,i)=>+(data[4*i+3]>128));
+});
+function readNumber(Y){
+ let digits='';
+ for(let i=0;i<6;i++){
+  let errors=glyphs.map((glyph,d)=>{
+   let best=Infinity;
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+    let error=0;
+    for(let y=0;y<32&&error<best;y++){
+     let p=(260+y+dy)*W+349+i*23+dx;
+     for(let x=0;x<23;x++)error+=glyph[y*23+x]!==+(Y[p+x]<144);
+    }
+    best=Math.min(best,error);
+   }
+   return {d,best};
+  }).sort((a,b)=>a.best-b.best);
+  if(errors[0].best>62||errors[1].best-errors[0].best<21)return null;
+  digits+=errors[0].d;
+ }
+ return digits;
+}
+// Search for repeated, textured patches. Ignore solid colors, glyphs and regular patterns.
+function copies(Y){
+ let seen=new Map(),offsets=[0,7,13,21,7*W+2,10*W+19,14*W+5,20*W+15,21*W+21];
+ for(let y=12;y<H-36;y++)for(let x=12;x<W-36;x++){
+  let p=y*W+x;
+  if(Math.abs(Y[p]-Y[p+7])<12||Math.abs(Y[p+13]-Y[p+21])<9)continue;
+  let key=0;
+  for(let i of offsets)key=(Math.imul(key,31)+(Y[p+i]|0))|0;
+  let old=seen.get(key);
+  if(old===undefined){seen.set(key,p);continue}
+  if(Math.hypot(old%W-x,Math.floor(old/W)-y)<70)continue;
+  let levels=new Set(),ok=true;
+  for(let j=-12;j<36&&ok;j++)for(let i=-12;i<36;i++){
+   let n=j*W+i;
+   if(Y[p+n]!==Y[old+n]){ok=false;break}
+   levels.add(Y[p+n]|0);
+  }
+  if(ok&&levels.size>90)return [old,p].map(v=>({zone:['Repeated detail',v%W-12,Math.floor(v/W)-12,48,48]}));
+ }
+ return [];
+}
+function focusOutlier(Y){
+ let detail=[];
+ for(let zone of tiles){
+  let [,x,y,w,h]=zone,edges=0,narrow=0;
+  for(let j=y;j<y+h;j++)for(let i=j*W+x;i<j*W+x+w;i++){
+   let across=Math.abs(Y[i-3]-Y[i+3]),down=Math.abs(Y[i-3*W]-Y[i+3*W]);
+   if(Math.max(across,down)<85)continue;
+   let step=across>down?1:W;
+   if(Math.abs(Y[i-step]-Y[i+step])>Math.max(across,down)*.77)narrow++;
+   edges++;
+  }
+  if(edges>500)detail.push({zone,score:narrow/edges});
+ }
+ detail.sort((a,b)=>a.score-b.score);
+ return detail.length>=5&&detail[0].score<.025&&detail[Math.floor(detail.length/2)].score>.19?detail[0]:null;
+}
+// Code 39 element widths, in alphabet order. Require agreement across scan lines.
+const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*';
+const widths=[52,289,97,352,49,304,112,37,292,100,265,73,328,25,280,88,13,268,76,28,259,67,322,19,274,82,7,262,70,22,385,193,448,145,400,208,133,388,196,168,162,138,42,148];
+function scanLine(line){
+ let runs=[],dark=false,len=0;
+ for(let value of line){
+  if((value<130)!==dark){runs.push(len);len=0;dark=!dark}
+  len++;
+ }
+ runs.push(len);
+ for(let start=1;start+48<runs.length;start+=2){
+  if(runs[start-1]<4*runs[start])continue;
+  let result='';
+  for(let j=start;j+8<runs.length&&result.length<50;j+=10){
+   let group=runs.slice(j,j+9),sorted=group.slice().sort((a,b)=>a-b);
+   if(sorted[6]<1.25*sorted[5]||sorted[8]>sorted[2]*4.5)break;
+   let bits=group.reduce((v,n)=>2*v+Number(n>=sorted[6]),0);
+   let letter=alphabet[widths.indexOf(bits)];
+   if(!letter||j===start&&letter!=='*')break;
+   if(j===start)continue;
+   if(letter==='*'){
+    if(result.length>=3&&runs[j+9]>=sorted[2]*4)return result;
+    break;
+   }
+   result+=letter;
+  }
+ }
+}
+function barcode(Y){
+ let votes=new Map();
+ for(let vertical of [false,true]){
+  let len=vertical?H:W,step=vertical?W:1;
+  for(let j=6;j<(vertical?W:H)-6;j+=5){
+   let line=new Uint8Array(len),p=vertical?j:j*W;
+   for(let i=0;i<len;i++,p+=step)line[i]=Y[p];
+   let code=scanLine(line)||scanLine(line.reverse());
+   if(code)votes.set(code,(votes.get(code)||0)+1);
+  }
+ }
+ let found=[...votes].filter(([,n])=>n>=3);
+ return found.length===1?found[0][0]:null;
+}
+function inspect(c,resolution,printed=''){
+ let f=features(c),quality=resolution>=420&&f.count>1500&&f.sharp>78&&f.count<N*.42;
+ let checks=[[quality?'good':'warn','Image quality',quality?'Enough detail for visual screening.':resolution<420?'The card is too small. Move closer.':'The image is blurred, noisy or lacks detail. Try a clear scan.']];
+ let changed=[],status='clear',title='Retake needed',code=null,summary='Retake the photo in even light with all four corners visible.';
+ if(quality){
+  let repeats=copies(f.Y),soft=focusOutlier(f.Y);
+  changed.push(...repeats);
+  if(soft)changed.push(soft);
+  let clues=[];
+  if(repeats.length)clues.push('Two detailed areas are identical. Check for pasted content or a repeated design.');
+  if(soft)clues.push('The '+soft.zone[0].toLowerCase()+' area is unusually soft. Check for glare or editing.');
+  checks.push([clues.length?'warn':'good','Editing clues',clues.join(' ')||'No exact duplicate patches or unusual local blur detected.']);
+  let encoded=readStrip(f.Y),number=encoded&&readNumber(f.Y);
+  if(number&&encoded!==number){
+   let count=Array.from(number).filter((d,i)=>d!==encoded[i]).length;
+   status=count>=2?'bad':'warn';
+   summary=count>=2?'Likely alteration. The printed and encoded student numbers disagree.':'One digit differs. Rescan to rule out a reading error.';
+   checks.push([status,'Student number','Printed NU-'+number+' • Encoded NU-'+encoded+'.']);
+   changed.push({zone:zones[3]},{zone:['Number strip',32,435,418,56]});
+  }else if(number){
+   checks.push(['good','Student number','Printed and encoded numbers both read NU-'+number+'.']);
+   status=clues.length?'warn':'good';
+   summary=clues.length?'Review the highlighted areas before continuing.':'The student numbers agree. Issuance, name and portrait remain unverified.';
+  }else if(encoded){
+   title='Retake needed';summary='The printed digits are unclear. Check alignment and rescan.';
+   checks.push(['warn','Student number','Could not compare the two numbers.']);
+  }else{
+   code=barcode(f.Y);
+   let entered=printed.trim().toUpperCase(),match=code&&entered&&code===entered;
+   let mismatch=code&&entered&&!match;
+   status=clues.length||mismatch?'warn':'clear';
+   title=match?'ID numbers match':'No visual flags';
+   summary=mismatch?'The two numbers differ. Confirm the campus barcode format and recheck the entry.':clues.length?'Review the highlighted areas for possible edits.':'No obvious edits found. Issuance and identity remain unverified.';
+   checks.push(code?[mismatch?'warn':match?'good':'clear','Code 39 barcode',match?'The barcode matches the entered ID.':mismatch?'The entered ID differs from the barcode. Some campuses encode a separate library number.':'A barcode was read. You can compare it with the printed ID below.']:['clear','Campus verification','Visual checks only. No readable Code 39 barcode. Confirm enrollment with the institution.']);
+  }
+  }else checks.push(['warn','Other checks','Skipped because the image quality is too low.']);
+ return {status,title:{good:'Genuine',warn:'Suspicious',bad:'Fake',clear:title}[status],summary,checks,changed,code};
+}
+let source,points,ref=null,filename,editing=false,current,which=0;
+paths.clear='M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6m0-10v.2';
+function screen(entered=''){
+editing=false;$('edit').hidden=true;$('view').hidden=false;$('rotate').textContent='Rotate';$('crop').textContent='Adjust corners';$('hint').textContent='Drop a JPG, PNG or WebP here, or paste an image.';
+let distance=(a,b)=>Math.hypot(points[a][0]-points[b][0],points[a][1]-points[b][1]);
+let vertical=!ref&&distance(0,1)+distance(2,3)<distance(1,2)+distance(3,0);
+let c=warp(source,vertical?[points[3],points[0],points[1],points[2]]:points),res=Math.sqrt(area(points)*W/H),r=ref?analyze(c,ref,ref!==demo[0],res):inspect(c,res,entered);current=r;
+$('compareCode').hidden=!r.code;$('printed').value=entered;
+let g=draw($('view'),c).getContext('2d');
+for(let {zone:[name,x,y,w,h]} of r.changed){g.strokeStyle=r.status==='bad'?'#dc2941':'#b26a00';g.lineWidth=4;g.strokeRect(x,y,w,h)}
+$('view').classList.toggle('vertical',vertical);
+if(vertical){
+ let tmp=draw(canvas(),$('view'));$('view').width=H;$('view').height=W;
+ g.translate(0,W);g.rotate(-Math.PI/2);g.drawImage(tmp,0,0);
+}
+$('result').innerHTML='<div class="verdict '+r.status+'"><div class="row">'+icon(r.status,30)+'<h3>'+r.title+'</h3></div><p>'+r.summary+'</p></div><div class="label">Check details</div>'+r.checks.map(([k,t,p])=>'<div class="check '+k+'">'+icon(k,20)+'<div><b>'+t+'</b><p>'+p+'</p></div></div>').join('');
+$('fileName').textContent=filename;$('save').hidden=which<0;$('msg').textContent='';$('thumb').hidden=!ref;if(ref)draw($('thumb'),ref);
+Array.from($('samples').children).forEach((el,i)=>el.classList.toggle('active',which===i))}
+function setSource(c,name,i=-1){source=c;filename=name;which=i;points=i>=0?full(c):detect(c);screen()}
+function setRef(c,name){ref=c;$('modeLabel').textContent=c?'Trusted reference':'Screening mode';$('refName').textContent=c?name:'Single card · No reference'}
+function choose(i){setRef(null);setSource(demo[i],['original','blurred','altered'][i]+'.png',i)}
+demo.forEach((c,i)=>{let b=document.createElement('button');b.className='example';b.append(draw(canvas(),c),['Original','Blurred','Altered'][i]);b.onclick=()=>choose(i);$('samples').append(b)});
+choose(0);
+$('compareCode').onsubmit=e=>{e.preventDefault();screen($('printed').value)};
+$('printed').oninput=()=>{
+ if(current.code&&current.checks.at(-1)[0]!=='clear'){
+  let value=$('printed').value;screen();$('printed').value=value;
+ }
+};
+function download(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
+$('save').onclick=()=>download(source.toDataURL(),filename);
+$('report').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent(['CardCheck | Visual screening',new Date().toISOString(),filename,(ref?'Reference - ':'Mode - ')+$('refName').textContent,current.title,current.summary,...current.checks.map(c=>c[1]+' - '+c[2]),document.querySelector('footer').textContent].join('\r\n')),'card-review.txt');
+$('single').onclick=()=>{$('settings').close();setRef(null);screen()};
+$('change').onclick=()=>$('settings').showModal();$('close').onclick=()=>$('settings').close();
+$('reset').onclick=()=>{$('settings').close();setRef(demo[0],'Northlake University');screen()};
+let referenceMode=false,serial=0;
+function pick(mode){referenceMode=mode;$('picker').value='';$('picker').click()}
+$('custom').onclick=()=>{$('settings').close();pick(true)};$('upload').onclick=()=>pick(false);
+async function loadFile(file,mode=false){
+if(!file)return;let id=++serial;
+try{
+if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>25000000)throw Error('Choose a JPG, PNG or WebP up to 25 MB.');
+let img=await createImageBitmap(file);if(id!==serial){img.close();return}
+let scale=Math.min(1,1800/Math.max(img.width,img.height)),c=canvas(Math.round(img.width*scale),Math.round(img.height*scale)),g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);img.close();
+if(Math.min(c.width,c.height)<40)throw Error('Image too small. Try a larger scan.');
+if(mode){
+if(c.width<420||Math.abs(c.width/c.height-W/H)>.22)throw Error('Choose a tightly cropped landscape reference at least 420 pixels wide.');
+let r=draw(canvas(),c);if(features(r).count<1500)throw Error('Reference lacks detail. Select a clearer scan.');
+setRef(r,file.name);screen()}else setSource(c,file.name||'Pasted photo')
+}catch(e){$('msg').textContent=(e.name==='Error'?e.message:'Cannot read this file. Try another image.')+' The previous result is still shown.'}}
+$('picker').onchange=e=>loadFile(e.target.files[0],referenceMode);
+window.ondragover=e=>{e.preventDefault();$('stage').classList.add('over')};window.ondragleave=()=>$('stage').classList.remove('over');
+window.ondrop=e=>{e.preventDefault();$('stage').classList.remove('over');loadFile(e.dataTransfer.files[0])};
+window.onpaste=e=>loadFile(e.clipboardData.files[0]);
+let ed=$('edit'),handles,drag=-1,scale,ox,oy;
+function paint(){
+let w=ed.width=$('stage').clientWidth,h=ed.height=$('stage').clientHeight,g=ed.getContext('2d');
+scale=Math.min((w-32)/source.width,(h-32)/source.height);ox=(w-scale*source.width)/2;oy=(h-scale*source.height)/2;
+g.drawImage(source,ox,oy,source.width*scale,source.height*scale);g.lineWidth=3;g.strokeStyle='#00b99a';g.fillStyle='white';g.beginPath();
+for(let [x,y] of handles)g.lineTo(ox+x*scale,oy+y*scale);g.closePath();g.stroke();
+for(let [x,y] of handles){g.beginPath();g.arc(ox+x*scale,oy+y*scale,8,0,7);g.fill();g.stroke()}}
+$('crop').onclick=()=>{
+if(editing){
+if(area(handles)<source.width*source.height*.02||handles.some(([x,y],i)=>{let [a,b]=handles[(i+1)%4],[c,d]=handles[(i+2)%4];return (a-x)*(d-y)<=(b-y)*(c-x)})){$('msg').textContent='Place the handles in order around the card.';return}
+points=handles;screen();return}
+editing=true;handles=points.slice();ed.hidden=false;$('view').hidden=true;$('rotate').textContent='Cancel';$('crop').textContent='Apply corners';$('hint').textContent='Drag each dot to the corresponding corner of the card.';paint()};
+ed.onpointerdown=e=>{ed.setPointerCapture(e.pointerId);let d=handles.map(([x,y])=>Math.hypot(e.offsetX-ox-x*scale,e.offsetY-oy-y*scale));drag=d.indexOf(Math.min(...d))};
+ed.onpointermove=e=>{if(drag<0)return;handles[drag]=[Math.max(0,Math.min(source.width-1,(e.offsetX-ox)/scale)),Math.max(0,Math.min(source.height-1,(e.offsetY-oy)/scale))];paint()};
+ed.onpointerup=ed.onpointercancel=()=>drag=-1;window.onresize=()=>{if(editing)paint()};
+$('rotate').onclick=()=>{if(editing){screen();return}let c=canvas(source.height,source.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(source,0,0);setSource(c,filename)};
+</script>
+</html>
+

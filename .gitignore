@@ -1,0 +1,11 @@
+test.html
+*.txt
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.csv
+*.pdf
+.env*
+.deps/
+!review.png
