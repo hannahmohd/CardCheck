@@ -6,7 +6,7 @@ CardCheck is a browser-based prototype for screening photos and scans of campus 
 
 ## Try it
 
-Download [CardCheck.html](CardCheck.html) using the GitHub download button and open it in Chrome or Edge. The HTML file contains the app and three fictional examples.
+[Open CardCheck in your browser](https://hannahmohd.github.io/CardCheck/) to use the app without downloading it. Images are processed on your device. To use it offline, download [CardCheck.html](CardCheck.html) and open it in Chrome or Edge.
 
 1. Choose **Upload photo or scan**, drop an image or paste one. Use a JPG, PNG or WebP up to 25 MB.
 2. Check the preview. For a photo on a desk, use **Adjust corners** if the automatic crop missed the edges. Portrait and landscape layouts are supported.
